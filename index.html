@@ -84,7 +84,7 @@
   <!-- Votes -->
   <section id="votes" hidden>
     <div class="card">
-      <div class="turn"><span id="vwho"></span> predicts</div>
+      <div class="turn" id="vwho"></div>
       <div class="big" id="vtext"></div>
       <div id="vrows"></div>
       <p class="err" id="verr"></p>
@@ -168,7 +168,7 @@ $('tovote').onclick = () => {
   const text = $('pred').value.trim();
   if (!text) { $('perr').textContent = 'Type the prediction first.'; return; }
   votes = {};
-  $('vwho').textContent = current() + ', about ' + idea.name + ','; $('vtext').textContent = text;
+  $('vwho').textContent = current() + ' predicts, about ' + idea.name; $('vtext').textContent = text;
   const rows = $('vrows'); rows.replaceChildren(); $('verr').textContent = '';
   for (const p of st.players) {
     if (p === current()) continue;
