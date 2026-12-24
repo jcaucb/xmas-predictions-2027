@@ -14,13 +14,14 @@
   .turn { font-size: 15px; color: #1f5f3a; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
   .big { font-size: 24px; font-weight: 700; margin: 4px 0 10px; }
   .idea { background: #fff8e6; border: 1px dashed #d8b35a; }
-  .idea .topic { font-size: 13px; color: #8a6d1d; font-weight: 700; text-transform: uppercase; }
-  .idea .prompt { font-style: italic; color: #555; margin: 2px 0 6px; }
-  .idea .sugg { font-size: 19px; font-weight: 600; margin: 4px 0 8px; }
+  .subj-label { font-size: 15px; color: #555; }
+  .subj { font-size: 30px; font-weight: 800; color: #9b1c1c; margin: 2px 0; line-height: 1.15; }
+  .subj-kind { font-size: 13px; color: #8a6d1d; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
   .rules { padding-left: 20px; margin: 6px 0; } .rules li { margin: 3px 0; }
   textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 19px; padding: 10px; border: 1px solid #ccc; border-radius: 8px; min-height: 70px; }
   input[type=text] { font: inherit; padding: 8px; border: 1px solid #ccc; border-radius: 8px; width: 100%; box-sizing: border-box; }
-  button, a.btn { display: inline-block; font: inherit; font-size: 17px; padding: 10px 16px; border: 0; border-radius: 10px; background: #9b1c1c; color: #fff; text-decoration: none; cursor: pointer; margin: 6px 6px 6px 0; }
+  button, a.btn { display: inline-block; font: inherit; font-size: 17px; font-weight: 700; padding: 12px 18px; border: 0; border-radius: 10px; background: #9b1c1c; color: #fff; text-decoration: none; cursor: pointer; margin: 6px 6px 6px 0; }
+  .wide { display: block; width: 100%; text-align: center; font-size: 19px; padding: 14px 18px; }
   .alt { background: #1f5f3a !important; }
   .ghost { background: #fff !important; color: #1f5f3a !important; border: 1px solid #1f5f3a !important; }
   .small { font-size: 14px; padding: 6px 10px; }
@@ -57,30 +58,27 @@
     <h2>Who's playing?</h2>
     <div class="players" id="players"></div>
     <button class="ghost small" id="addp" type="button">+ Add a player</button>
-    <p><button id="start" type="button">Start</button></p>
+    <p><button class="wide" id="start" type="button">Start the game</button></p>
     <p class="hint" id="resume" hidden></p>
   </section>
 
   <!-- A turn -->
   <section id="play" hidden>
     <div class="card">
-      <div class="turn">Round <span id="round"></span></div>
-      <div class="big"><span id="who"></span>, make a prediction</div>
-      <textarea id="pred" placeholder="Something you think will happen in 2027..."></textarea>
+      <div class="turn">Round <span id="round"></span>: <span id="who"></span>'s turn</div>
+      <div class="idea card" style="margin:10px 0">
+        <div class="subj-label">Make a prediction about</div>
+        <div class="subj" id="subj"></div>
+        <div class="subj-kind" id="kind"></div>
+        <button class="ghost small" id="another" type="button">Give me a different subject</button>
+      </div>
+      <textarea id="pred" placeholder="Type the prediction..."></textarea>
       <p class="err" id="perr"></p>
-      <button id="tovote" type="button">Now everyone else votes</button>
+      <button class="wide" id="tovote" type="button">Prediction made: now the others vote</button>
       <button class="ghost small" id="skip" type="button">Skip my turn</button>
     </div>
-    <div class="card idea">
-      <div class="topic" id="itopic"></div>
-      <div class="prompt" id="iprompt"></div>
-      <div class="sugg" id="isugg"></div>
-      <button class="alt small" id="use" type="button">Use this one</button>
-      <button class="ghost small" id="another" type="button">Another idea</button>
-      <button class="ghost small" id="newtopic" type="button">Different topic</button>
-    </div>
     <div class="card list" id="sofar" hidden><h2 style="margin-top:0">So far</h2><div id="items"></div></div>
-    <p><button class="alt" id="done" type="button">We're done: wrap it up</button></p>
+    <p><button class="alt wide" id="done" type="button">Finish the game and send the list</button></p>
   </section>
 
   <!-- Votes -->
@@ -90,8 +88,8 @@
       <div class="big" id="vtext"></div>
       <div id="vrows"></div>
       <p class="err" id="verr"></p>
-      <button id="save" type="button">Lock it in</button>
-      <button class="ghost small" id="back" type="button">Back</button>
+      <button class="wide" id="save" type="button">Save the votes: next player's turn</button>
+      <button class="ghost small" id="back" type="button">Back to change the prediction</button>
     </div>
   </section>
 
@@ -100,11 +98,11 @@
     <h1>Sealed until next Christmas</h1>
     <p id="endmsg"></p>
     <div class="card list" id="final"></div>
-    <p><a class="btn" id="mail">Email it to Chris</a>
-       <button class="alt" id="copy" type="button">Copy instead</button></p>
+    <p><a class="btn wide" id="mail">Email the list to Chris</a>
+       <button class="alt" id="copy" type="button">Copy the list instead</button></p>
     <p class="hint">If the email button does nothing, press "Copy instead" and paste it into an email to jcanderson@berkeley.edu.</p>
     <textarea class="block" id="block" readonly></textarea>
-    <p><button class="ghost" id="resumeplay" type="button">Keep playing</button></p>
+    <p><button class="ghost" id="resumeplay" type="button">Oops, keep playing</button></p>
   </section>
 </main>
 <script>
@@ -118,7 +116,7 @@ const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls)
 const show = id => { for (const s of ['setup', 'play', 'votes', 'end']) $(s).hidden = s !== id; scrollTo(0, 0); };
 
 let game, st;   // st = { players, turn, preds: [{id, by, text, topic, votes:{name:'Yes'|'No'}, at}] }
-let idea = null, pendingTopic = '', votes = {};
+let idea = null, votes = {};
 const save = () => localStorage.setItem(STORE, JSON.stringify(st));
 
 /* ---------- setup ---------- */
@@ -140,32 +138,27 @@ $('start').onclick = () => {
   save(); startTurn();
 };
 
-/* ---------- ideas ---------- */
-let topicIx = -1;
-const used = () => new Set(st.preds.map(p => p.text.toLowerCase()));
-function pickIdea(newTopic) {
-  const T = game.topics;
-  if (newTopic || topicIx < 0) topicIx = (topicIx + 1 + Math.floor(Math.random() * (T.length - 1))) % T.length;
-  const t = T[topicIx], u = used();
-  const left = t.starters.filter(s => !u.has(s.toLowerCase()) && s !== idea?.text);
-  const text = left.length ? left[Math.floor(Math.random() * left.length)] : null;
-  idea = { topic: t.name, text };
-  $('itopic').textContent = t.name;
-  $('iprompt').textContent = t.prompt;
-  $('isugg').textContent = text ? '"' + text + '"' : 'No more ideas here. Make one up, or try a different topic.';
-  $('use').hidden = !text;
+/* ---------- subjects ---------- */
+// Deal subjects like a shuffled deck, so none repeats until all have come up.
+let deck = [];
+function nextSubject() {
+  if (!deck.length) {
+    deck = game.subjects.flatMap(s => s.items.map(name => ({ name, kind: s.kind })));
+    for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  }
+  idea = deck.pop();
+  $('subj').textContent = idea.name;
+  $('kind').textContent = idea.kind;
 }
-$('another').onclick = () => pickIdea(false);
-$('newtopic').onclick = () => pickIdea(true);
-$('use').onclick = () => { $('pred').value = idea.text; pendingTopic = idea.topic; $('pred').focus(); };
+$('another').onclick = () => nextSubject();
 
 /* ---------- turns ---------- */
 const current = () => st.players[st.turn % st.players.length];
 function startTurn() {
   $('round').textContent = Math.floor(st.turn / st.players.length) + 1;
   $('who').textContent = current();
-  $('pred').value = ''; $('perr').textContent = ''; pendingTopic = '';
-  pickIdea(true);
+  $('pred').value = ''; $('perr').textContent = '';
+  nextSubject();
   drawList($('items'), true);
   $('sofar').hidden = !st.preds.length;
   show('play');
@@ -173,9 +166,9 @@ function startTurn() {
 $('skip').onclick = () => { st.turn++; save(); startTurn(); };
 $('tovote').onclick = () => {
   const text = $('pred').value.trim();
-  if (!text) { $('perr').textContent = 'Type a prediction first (or tap "Use this one").'; return; }
+  if (!text) { $('perr').textContent = 'Type the prediction first.'; return; }
   votes = {};
-  $('vwho').textContent = current(); $('vtext').textContent = text;
+  $('vwho').textContent = current() + ', about ' + idea.name + ','; $('vtext').textContent = text;
   const rows = $('vrows'); rows.replaceChildren(); $('verr').textContent = '';
   for (const p of st.players) {
     if (p === current()) continue;
@@ -195,7 +188,7 @@ $('save').onclick = () => {
   const missing = st.players.filter(p => p !== current() && !votes[p]);
   if (missing.length) { $('verr').textContent = 'Still need a vote from ' + missing.join(' and ') + '.'; return; }
   const text = $('vtext').textContent;
-  st.preds.push({ id: 'p' + (st.preds.length + 1), by: current(), text, topic: pendingTopic || idea?.topic || '', votes: { ...votes, [current()]: 'Yes' }, at: new Date().toISOString() });
+  st.preds.push({ id: 'p' + (st.preds.length + 1), by: current(), text, topic: idea ? idea.name : '', votes: { ...votes, [current()]: 'Yes' }, at: new Date().toISOString() });
   st.turn++; save(); startTurn();
 };
 
