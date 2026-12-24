@@ -190,6 +190,8 @@ async function sync() {
       await post(m); phone.pending.shift(); savePhone();
     }
     const j = await api({ a: 'log', game: phone.game, after: lastN });
+    // A game this phone remembers but the sheet no longer has (deleted): back to the list.
+    if (!j.last && !rows.length && !phone.pending.some(m => m.game === phone.game)) { syncing = false; lobby(); return; }
     if (j.rows.length) { quietSince = Date.now(); for (const r of j.rows) if (r.n > lastN) rows.push(r); lastN = Math.max(lastN, j.last); }
     setSync(true);
   } catch (e) { setSync(false); }
