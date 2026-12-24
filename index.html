@@ -7,244 +7,239 @@
 <title>Predictions for 2027</title>
 <style>
   body { font: 17px/1.45 -apple-system, system-ui, sans-serif; margin: 0; background: #f6f3ee; color: #222; }
-  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 60px; }
-  h1 { color: #9b1c1c; margin-bottom: 4px; }
-  h2 { color: #1f5f3a; border-bottom: 2px solid #1f5f3a33; padding-bottom: 4px; margin: 32px 0 4px; }
-  .prompt { margin: 0 0 6px; font-style: italic; color: #444; }
-  .ex { font-size: 14px; color: #777; margin: 0 0 8px; }
-  .card { background: #fff; border-radius: 10px; padding: 12px 14px; margin: 10px 0; box-shadow: 0 1px 3px #0001; }
-  .card p { margin: 0 0 8px; font-weight: 600; }
-  .who { font-size: 13px; color: #1f5f3a; font-weight: 600; margin-bottom: 2px; }
-  .rules { padding-left: 20px; } .rules li { margin: 4px 0; }
-  .deadline { font-weight: 600; color: #1f5f3a; }
-  .yn { display: inline-flex; gap: 6px; }
-  .yn label { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border: 1px solid #ccc; border-radius: 18px; cursor: pointer; background: #fff; }
-  .yn input { margin: 0; }
-  .yn label:has(input:checked) { background: #1f5f3a; color: #fff; border-color: #1f5f3a; }
-  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .row input[type=text] { flex: 1 1 260px; }
-  .del { background: none; border: 0; color: #999; font-size: 22px; cursor: pointer; padding: 0 6px; margin: 0; }
-  .add { background: none; color: #1f5f3a; border: 1px dashed #1f5f3a; padding: 6px 12px; font-size: 15px; margin: 4px 0; }
-  input[type=text] { width: 100%; box-sizing: border-box; font-size: 17px; padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
-  button, a.btn { display: inline-block; font-size: 17px; padding: 10px 18px; border: 0; border-radius: 8px; background: #9b1c1c; color: #fff; text-decoration: none; cursor: pointer; margin: 6px 8px 6px 0; }
-  a.btn.alt, button.alt { background: #1f5f3a; }
-  textarea { width: 100%; height: 120px; font: 11px monospace; }
+  main { max-width: 560px; margin: 0 auto; padding: 16px 16px 60px; }
+  h1 { color: #9b1c1c; margin: 4px 0; font-size: 26px; }
+  h2 { color: #1f5f3a; margin: 24px 0 8px; font-size: 20px; }
+  .card { background: #fff; border-radius: 12px; padding: 14px 16px; margin: 12px 0; box-shadow: 0 1px 3px #0001; }
+  .turn { font-size: 15px; color: #1f5f3a; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .big { font-size: 24px; font-weight: 700; margin: 4px 0 10px; }
+  .idea { background: #fff8e6; border: 1px dashed #d8b35a; }
+  .idea .topic { font-size: 13px; color: #8a6d1d; font-weight: 700; text-transform: uppercase; }
+  .idea .prompt { font-style: italic; color: #555; margin: 2px 0 6px; }
+  .idea .sugg { font-size: 19px; font-weight: 600; margin: 4px 0 8px; }
+  .rules { padding-left: 20px; margin: 6px 0; } .rules li { margin: 3px 0; }
+  textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 19px; padding: 10px; border: 1px solid #ccc; border-radius: 8px; min-height: 70px; }
+  input[type=text] { font: inherit; padding: 8px; border: 1px solid #ccc; border-radius: 8px; width: 100%; box-sizing: border-box; }
+  button, a.btn { display: inline-block; font: inherit; font-size: 17px; padding: 10px 16px; border: 0; border-radius: 10px; background: #9b1c1c; color: #fff; text-decoration: none; cursor: pointer; margin: 6px 6px 6px 0; }
+  .alt { background: #1f5f3a !important; }
+  .ghost { background: #fff !important; color: #1f5f3a !important; border: 1px solid #1f5f3a !important; }
+  .small { font-size: 14px; padding: 6px 10px; }
+  .vote { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid #eee; flex-wrap: wrap; }
+  .vote:first-of-type { border-top: 0; }
+  .vote .name { font-weight: 700; font-size: 19px; }
+  .vote .opts { display: flex; gap: 6px; }
+  .vote .opts button { margin: 0; background: #fff; color: #222; border: 1px solid #bbb; }
+  .vote .opts button[aria-pressed=true].yes { background: #1f5f3a; color: #fff; border-color: #1f5f3a; }
+  .vote .opts button[aria-pressed=true].no { background: #9b1c1c; color: #fff; border-color: #9b1c1c; }
+  .list .item { padding: 10px 0; border-top: 1px solid #eee; }
+  .list .item:first-child { border-top: 0; }
+  .list .who { font-size: 13px; color: #1f5f3a; font-weight: 700; }
+  .list .what { font-weight: 600; }
+  .list .votes { font-size: 14px; color: #555; }
+  .list .x { float: right; background: none; color: #aaa; border: 0; font-size: 20px; padding: 0 4px; margin: 0; }
+  .players .p { display: flex; gap: 6px; align-items: center; margin: 6px 0; }
+  .players .p button { margin: 0; }
   .hint { font-size: 14px; color: #666; }
   .err { color: #9b1c1c; }
-  .count { font-size: 15px; color: #444; }
+  textarea.block { font: 11px monospace; min-height: 120px; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <main>
-  <div id="err" class="err" hidden><h1>Link incomplete</h1><p>This page needs the full link it was sent with (the part after the # is the key that unlocks it). Open the link from the email again.</p></div>
+  <div id="err" class="err" hidden><h1>Link incomplete</h1><p>This page needs the full link it was sent with (the part after the # unlocks it). Open the link from the email again.</p></div>
 
-  <!-- Step 1: write questions -->
-  <form id="write" hidden novalidate>
+  <!-- Setup -->
+  <section id="setup" hidden>
     <h1 class="title"></h1>
-    <p class="intro"></p>
+    <p>One phone, passed around (or one person reading out loud). Everyone takes turns making predictions for 2027.</p>
     <ul class="rules" id="rules"></ul>
-    <p class="deadline" id="deadline"></p>
-    <div class="card"><p>Your name</p><input type="text" id="wname" autocomplete="name"></div>
-    <div id="topics"></div>
-    <p class="count" id="wcount"></p>
-    <p class="err" id="werr"></p>
-    <p><button type="submit">Seal my questions</button></p>
-  </form>
+    <h2>Who's playing?</h2>
+    <div class="players" id="players"></div>
+    <button class="ghost small" id="addp" type="button">+ Add a player</button>
+    <p><button id="start" type="button">Start</button></p>
+    <p class="hint" id="resume" hidden></p>
+  </section>
 
-  <!-- Step 2: answer everyone's questions -->
-  <form id="answer" hidden novalidate>
-    <h1 class="title"></h1>
-    <p class="intro"></p>
-    <div class="card"><p>Your name</p><input type="text" id="aname" autocomplete="name">
-      <div class="hint">Your own questions are hidden once you type your name; you already answered those.</div></div>
-    <div id="qs"></div>
-    <p class="count" id="acount"></p>
-    <p class="err" id="aerr"></p>
-    <p><button type="submit">Lock in my answers</button></p>
-  </form>
+  <!-- A turn -->
+  <section id="play" hidden>
+    <div class="card">
+      <div class="turn">Round <span id="round"></span></div>
+      <div class="big"><span id="who"></span>, make a prediction</div>
+      <textarea id="pred" placeholder="Something you think will happen in 2027..."></textarea>
+      <p class="err" id="perr"></p>
+      <button id="tovote" type="button">Now everyone else votes</button>
+      <button class="ghost small" id="skip" type="button">Skip my turn</button>
+    </div>
+    <div class="card idea">
+      <div class="topic" id="itopic"></div>
+      <div class="prompt" id="iprompt"></div>
+      <div class="sugg" id="isugg"></div>
+      <button class="alt small" id="use" type="button">Use this one</button>
+      <button class="ghost small" id="another" type="button">Another idea</button>
+      <button class="ghost small" id="newtopic" type="button">Different topic</button>
+    </div>
+    <div class="card list" id="sofar" hidden><h2 style="margin-top:0">So far</h2><div id="items"></div></div>
+    <p><button class="alt" id="done" type="button">We're done: wrap it up</button></p>
+  </section>
 
-  <div id="done" hidden>
+  <!-- Votes -->
+  <section id="votes" hidden>
+    <div class="card">
+      <div class="turn"><span id="vwho"></span> predicts</div>
+      <div class="big" id="vtext"></div>
+      <div id="vrows"></div>
+      <p class="err" id="verr"></p>
+      <button id="save" type="button">Lock it in</button>
+      <button class="ghost small" id="back" type="button">Back</button>
+    </div>
+  </section>
+
+  <!-- Wrap up -->
+  <section id="end" hidden>
     <h1>Sealed until next Christmas</h1>
-    <p id="donemsg"></p>
+    <p id="endmsg"></p>
+    <div class="card list" id="final"></div>
     <p><a class="btn" id="mail">Email it to Chris</a>
        <button class="alt" id="copy" type="button">Copy instead</button></p>
-    <p class="hint">If the email button does nothing on your device, press "Copy instead" and paste it into an email to jcanderson@berkeley.edu.</p>
-    <textarea id="block" readonly></textarea>
-    <p><button class="alt" id="again" type="button">Go back and change something</button></p>
-  </div>
+    <p class="hint">If the email button does nothing, press "Copy instead" and paste it into an email to jcanderson@berkeley.edu.</p>
+    <textarea class="block" id="block" readonly></textarea>
+    <p><button class="ghost" id="resumeplay" type="button">Keep playing</button></p>
+  </section>
 </main>
 <script>
 const TO = 'jcanderson@berkeley.edu';
+const STORE = 'xmas2027-live';
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const unb64url = s => unb64(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4));
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-const wrap64 = s => s.match(/.{1,64}/g).join('\n');
-let game, mailSubject = '', mailIntro = '';
+const show = id => { for (const s of ['setup', 'play', 'votes', 'end']) $(s).hidden = s !== id; scrollTo(0, 0); };
 
-function ynPicker(name, value) {
-  const d = el('span', 'yn');
-  for (const o of ['Yes', 'No']) {
-    const l = el('label'); const r = el('input'); r.type = 'radio'; r.name = name; r.value = o;
-    if (value === o) r.checked = true;
-    l.append(r, o); d.append(l);
-  }
-  return d;
-}
+let game, st;   // st = { players, turn, preds: [{id, by, text, topic, votes:{name:'Yes'|'No'}, at}] }
+let idea = null, pendingTopic = '', votes = {};
+const save = () => localStorage.setItem(STORE, JSON.stringify(st));
 
-async function seal(obj) {
-  const jwk = await (await fetch('pubkey.json', { cache: 'no-store' })).json();
-  const pub = await crypto.subtle.importKey('jwk', jwk, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
-  const aes = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']);
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aes, new TextEncoder().encode(JSON.stringify(obj)));
-  const k = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, pub, await crypto.subtle.exportKey('raw', aes));
-  return { v: 1, k: b64(k), iv: b64(iv), ct: b64(ct) };
+/* ---------- setup ---------- */
+function drawPlayers() {
+  const box = $('players'); box.replaceChildren();
+  st.players.forEach((p, i) => {
+    const row = el('div', 'p');
+    const inp = el('input'); inp.type = 'text'; inp.value = p;
+    inp.oninput = () => { st.players[i] = inp.value; save(); };
+    const x = el('button', 'ghost small', 'Remove'); x.type = 'button';
+    x.onclick = () => { st.players.splice(i, 1); save(); drawPlayers(); };
+    row.append(inp, x); box.append(row);
+  });
 }
-const utf8b64 = obj => b64(new TextEncoder().encode(JSON.stringify(obj)));
+$('addp').onclick = () => { st.players.push(''); save(); drawPlayers(); $('players').lastChild.querySelector('input').focus(); };
+$('start').onclick = () => {
+  st.players = st.players.map(p => p.trim()).filter(Boolean);
+  if (st.players.length < 2) { alert('You need at least two players.'); return; }
+  save(); startTurn();
+};
 
-function showDone(block, subject, msg, body) {
-  $('block').value = block;
-  $('donemsg').textContent = msg;
-  $('mail').href = 'mailto:' + TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body + '\n\n' + block + '\n');
-  $('write').hidden = true; $('answer').hidden = true; $('done').hidden = false; scrollTo(0, 0);
+/* ---------- ideas ---------- */
+let topicIx = -1;
+const used = () => new Set(st.preds.map(p => p.text.toLowerCase()));
+function pickIdea(newTopic) {
+  const T = game.topics;
+  if (newTopic || topicIx < 0) topicIx = (topicIx + 1 + Math.floor(Math.random() * (T.length - 1))) % T.length;
+  const t = T[topicIx], u = used();
+  const left = t.starters.filter(s => !u.has(s.toLowerCase()) && s !== idea?.text);
+  const text = left.length ? left[Math.floor(Math.random() * left.length)] : null;
+  idea = { topic: t.name, text };
+  $('itopic').textContent = t.name;
+  $('iprompt').textContent = t.prompt;
+  $('isugg').textContent = text ? '"' + text + '"' : 'No more ideas here. Make one up, or try a different topic.';
+  $('use').hidden = !text;
 }
+$('another').onclick = () => pickIdea(false);
+$('newtopic').onclick = () => pickIdea(true);
+$('use').onclick = () => { $('pred').value = idea.text; pendingTopic = idea.topic; $('pred').focus(); };
 
-/* ---------- Step 1 ---------- */
-let qn = 0;
-function addQuestion(box, topic) {
-  const row = el('div', 'card');
-  row.dataset.topic = topic;
-  const r = el('div', 'row');
-  const t = el('input'); t.type = 'text'; t.placeholder = 'Will ... in 2027?'; t.className = 'qtext';
-  const del = el('button', 'del', '×'); del.type = 'button'; del.title = 'Remove';
-  del.onclick = () => { row.remove(); countWrite(); };
-  r.append(t, del);
-  const a = el('div', 'row'); a.style.marginTop = '6px';
-  a.append(el('span', 'hint', 'Your call:'), ynPicker('q' + (++qn)));
-  row.append(r, a);
-  box.append(row);
-  t.addEventListener('input', countWrite);
-  return t;
+/* ---------- turns ---------- */
+const current = () => st.players[st.turn % st.players.length];
+function startTurn() {
+  $('round').textContent = Math.floor(st.turn / st.players.length) + 1;
+  $('who').textContent = current();
+  $('pred').value = ''; $('perr').textContent = ''; pendingTopic = '';
+  pickIdea(true);
+  drawList($('items'), true);
+  $('sofar').hidden = !st.preds.length;
+  show('play');
 }
-function countWrite() {
-  const n = [...document.querySelectorAll('#topics .qtext')].filter(i => i.value.trim()).length;
-  $('wcount').textContent = n ? `${n} question${n === 1 ? '' : 's'} written` : '';
-}
-function buildWrite() {
-  for (const r of game.rules || []) $('rules').append(el('li', null, r));
-  $('deadline').textContent = game.deadline || '';
-  for (const tp of game.topics) {
-    const sec = el('section');
-    sec.append(el('h2', null, tp.name), el('p', 'prompt', tp.prompt));
-    if (tp.examples?.length) sec.append(el('p', 'ex', 'For example: ' + tp.examples.join('  ·  ')));
-    const box = el('div');
-    const add = el('button', 'add', '+ Add a question'); add.type = 'button';
-    add.onclick = () => addQuestion(box, tp.id).focus();
-    sec.append(box, add);
-    addQuestion(box, tp.id);
-    $('topics').append(sec);
-  }
-  $('write').hidden = false;
-}
-$('write').addEventListener('submit', async e => {
-  e.preventDefault();
-  const name = $('wname').value.trim();
-  const qs = [], answers = {};
-  let missing = 0;
-  for (const card of document.querySelectorAll('#topics .card')) {
-    const text = card.querySelector('.qtext').value.trim();
-    if (!text) continue;
-    const pick = card.querySelector('input[type=radio]:checked');
-    if (!pick) { missing++; continue; }
-    const n = qs.length + 1;
-    qs.push({ n, topic: card.dataset.topic, text });
-    answers[n] = pick.value;
-  }
-  const errs = [];
-  if (!name) errs.push('Please put your name at the top.');
-  if (missing) errs.push(`${missing} question${missing === 1 ? ' needs' : 's need'} your Yes or No.`);
-  if (!qs.length && !missing) errs.push('Write at least one question.');
-  $('werr').textContent = errs.join(' ');
-  if (errs.length) return;
-  const sealed = await seal({ name, submitted: new Date().toISOString(), answers });
-  const block = '-----BEGIN XMAS 2027 QUESTIONS-----\n' + wrap64(utf8b64({ v: 2, name, questions: qs, sealed })) + '\n-----END XMAS 2027 QUESTIONS-----';
-  showDone(block, 'Xmas 2027 questions - ' + name,
-    `Your ${qs.length} question${qs.length === 1 ? ' is' : 's are'} ready, and your own answers are sealed. Send it to Chris: the button opens an email that is already filled in; just press send. After New Year's this same link will show everyone's questions to answer.`,
-    'My questions for the 2027 predictions (my own answers are sealed until next Christmas):');
-});
-
-/* ---------- Step 2 ---------- */
-function buildAnswer() {
-  const byTopic = new Map();
-  for (const q of game.questions) { if (!byTopic.has(q.topic)) byTopic.set(q.topic, []); byTopic.get(q.topic).push(q); }
-  const names = Object.fromEntries((game.topics || []).map(t => [t.id, t.name]));
-  for (const [topic, list] of byTopic) {
-    const sec = el('section'); sec.dataset.topic = topic;
-    sec.append(el('h2', null, names[topic] || topic));
-    for (const q of list) {
-      const c = el('div', 'card'); c.dataset.writer = q.writer.trim().toLowerCase(); c.dataset.id = q.id;
-      c.append(el('div', 'who', q.writer + ' asks'), el('p', null, q.text), ynPicker(q.id));
-      sec.append(c);
+$('skip').onclick = () => { st.turn++; save(); startTurn(); };
+$('tovote').onclick = () => {
+  const text = $('pred').value.trim();
+  if (!text) { $('perr').textContent = 'Type a prediction first (or tap "Use this one").'; return; }
+  votes = {};
+  $('vwho').textContent = current(); $('vtext').textContent = text;
+  const rows = $('vrows'); rows.replaceChildren(); $('verr').textContent = '';
+  for (const p of st.players) {
+    if (p === current()) continue;
+    const r = el('div', 'vote'); r.append(el('span', 'name', p));
+    const o = el('span', 'opts');
+    for (const [label, val, cls] of [['Will happen', 'Yes', 'yes'], ["Won't", 'No', 'no']]) {
+      const b = el('button', cls, label); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+      b.onclick = () => { votes[p] = val; for (const s of o.children) s.setAttribute('aria-pressed', String(s === b)); };
+      o.append(b);
     }
-    $('qs').append(sec);
+    r.append(o); rows.append(r);
   }
-  const hideOwn = () => {
-    const me = $('aname').value.trim().toLowerCase();
-    for (const c of document.querySelectorAll('#qs .card')) c.hidden = !!me && c.dataset.writer === me;
-    for (const s of document.querySelectorAll('#qs section')) s.hidden = ![...s.querySelectorAll('.card')].some(c => !c.hidden);
-    countAnswer();
-  };
-  $('aname').addEventListener('input', hideOwn);
-  $('qs').addEventListener('change', countAnswer);
-  hideOwn();
-  $('answer').hidden = false;
-}
-function countAnswer() {
-  const vis = [...document.querySelectorAll('#qs .card')].filter(c => !c.hidden);
-  const done = vis.filter(c => c.querySelector('input:checked')).length;
-  $('acount').textContent = `${done} of ${vis.length} answered`;
-}
-$('answer').addEventListener('submit', async e => {
-  e.preventDefault();
-  const name = $('aname').value.trim();
-  if (!name) { $('aerr').textContent = 'Please put your name at the top.'; return; }
-  const answers = {};
-  let skipped = 0;
-  for (const c of document.querySelectorAll('#qs .card')) {
-    if (c.hidden) continue;
-    const pick = c.querySelector('input:checked');
-    if (pick) answers[c.dataset.id] = pick.value; else skipped++;
-  }
-  if (skipped && !confirmSkip(skipped)) return;
-  $('aerr').textContent = '';
-  const env = await seal({ name, submitted: new Date().toISOString(), answers });
-  const block = '-----BEGIN XMAS 2027 ANSWERS-----\n' + wrap64(utf8b64(env)) + '\n-----END XMAS 2027 ANSWERS-----';
-  showDone(block, 'Xmas 2027 answers - ' + name,
-    'Your answers are sealed. Send them to Chris: the button opens an email that is already filled in; just press send.',
-    'My sealed answers for the 2027 predictions (encrypted until next Christmas):');
-});
-let skipWarned = false;
-function confirmSkip(n) {
-  if (skipWarned) return true;
-  skipWarned = true;
-  $('aerr').textContent = `You skipped ${n}. Skipped questions score nothing. Press the button again to send anyway.`;
-  return false;
+  show('votes');
+};
+$('back').onclick = () => show('play');
+$('save').onclick = () => {
+  const missing = st.players.filter(p => p !== current() && !votes[p]);
+  if (missing.length) { $('verr').textContent = 'Still need a vote from ' + missing.join(' and ') + '.'; return; }
+  const text = $('vtext').textContent;
+  st.preds.push({ id: 'p' + (st.preds.length + 1), by: current(), text, topic: pendingTopic || idea?.topic || '', votes: { ...votes, [current()]: 'Yes' }, at: new Date().toISOString() });
+  st.turn++; save(); startTurn();
+};
+
+function drawList(box, removable) {
+  box.replaceChildren();
+  st.preds.forEach((p, i) => {
+    const it = el('div', 'item');
+    if (removable) { const x = el('button', 'x', '×'); x.type = 'button'; x.title = 'Remove';
+      x.onclick = () => { if (confirm('Remove "' + p.text + '"?')) { st.preds.splice(i, 1); st.preds.forEach((q, j) => q.id = 'p' + (j + 1)); save(); drawList(box, true); $('sofar').hidden = !st.preds.length; } };
+      it.append(x); }
+    it.append(el('div', 'who', (i + 1) + '. ' + p.by + ' predicts'), el('div', 'what', p.text));
+    const others = Object.entries(p.votes).filter(([n]) => n !== p.by);
+    const yes = others.filter(([, v]) => v === 'Yes').map(([n]) => n), no = others.filter(([, v]) => v === 'No').map(([n]) => n);
+    it.append(el('div', 'votes', (yes.length ? 'Agree: ' + yes.join(', ') : 'Nobody agrees') + (no.length ? '   ·   Doubt it: ' + no.join(', ') : '')));
+    box.append(it);
+  });
 }
 
-/* ---------- shared ---------- */
+/* ---------- wrap up ---------- */
+function plainList() {
+  return st.preds.map((p, i) => {
+    const others = Object.entries(p.votes).filter(([n]) => n !== p.by);
+    return `${i + 1}. ${p.by}: ${p.text}\n   ` + others.map(([n, v]) => `${n} ${v === 'Yes' ? 'agrees' : 'doubts it'}`).join(', ');
+  }).join('\n');
+}
+$('done').onclick = () => {
+  if (!st.preds.length) { alert('Make at least one prediction first.'); return; }
+  drawList($('final'), false);
+  $('endmsg').textContent = `${st.preds.length} predictions from ${st.players.join(', ')}. Send the list to Chris so it's kept until next Christmas. The button opens an email that's already filled in; just press send.`;
+  const rec = { v: 3, title: game.title, players: st.players, saved: new Date().toISOString(), predictions: st.preds };
+  const block = '-----BEGIN XMAS 2027 GAME-----\n' + b64(new TextEncoder().encode(JSON.stringify(rec))).match(/.{1,64}/g).join('\n') + '\n-----END XMAS 2027 GAME-----';
+  $('block').value = block;
+  const body = 'Our predictions for 2027 (settled as of December 20, 2027):\n\n' + plainList() + '\n\n(Machine copy for scoring, please leave it in)\n' + block + '\n';
+  $('mail').href = 'mailto:' + TO + '?subject=' + encodeURIComponent('Xmas 2027 predictions (' + st.players.join(', ') + ')') + '&body=' + encodeURIComponent(body);
+  show('end');
+};
 $('copy').onclick = async () => {
-  const t = $('block'); t.select();
-  try { await navigator.clipboard.writeText(t.value); } catch (_) { document.execCommand('copy'); }
+  const text = 'Our predictions for 2027 (settled as of December 20, 2027):\n\n' + plainList() + '\n\n' + $('block').value;
+  try { await navigator.clipboard.writeText(text); } catch (_) { $('block').select(); document.execCommand('copy'); }
   $('copy').textContent = 'Copied';
 };
-$('again').onclick = () => {
-  $('done').hidden = true;
-  (game.phase === 'answer' ? $('answer') : $('write')).hidden = false;
-};
+$('resumeplay').onclick = () => startTurn();
 
+/* ---------- load ---------- */
 async function load() {
   const m = location.hash.match(/k=([A-Za-z0-9_-]+)/);
   if (!m) throw new Error('no key');
@@ -254,8 +249,18 @@ async function load() {
   game = JSON.parse(new TextDecoder().decode(pt));
   document.title = game.title;
   for (const n of document.querySelectorAll('.title')) n.textContent = game.title;
-  for (const n of document.querySelectorAll('.intro')) n.textContent = game.phase === 'answer' ? (game.answerIntro || game.intro) : game.intro;
-  if (game.phase === 'answer') buildAnswer(); else buildWrite();
+  for (const r of game.rules) $('rules').append(el('li', null, r));
+  try { st = JSON.parse(localStorage.getItem(STORE)); } catch (_) {}
+  if (!st || !Array.isArray(st.preds)) st = { players: [...game.players], turn: 0, preds: [] };
+  drawPlayers();
+  if (st.preds.length) {
+    $('resume').hidden = false;
+    $('resume').textContent = `This phone has a game in progress (${st.preds.length} predictions). Start picks up where you left off. `;
+    const clr = el('button', 'ghost small', 'Start over instead'); clr.type = 'button';
+    clr.onclick = () => { if (confirm('Erase the game in progress on this phone?')) { st = { players: [...game.players], turn: 0, preds: [] }; save(); drawPlayers(); $('resume').hidden = true; } };
+    $('resume').append(clr);
+  }
+  show('setup');
 }
 load().catch(() => { $('err').hidden = false; });
 </script>
