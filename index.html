@@ -17,6 +17,8 @@
   .subj-label { font-size: 15px; color: #555; }
   .subj { font-size: 30px; font-weight: 800; color: #9b1c1c; margin: 2px 0; line-height: 1.15; }
   .subj-kind { font-size: 13px; color: #8a6d1d; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+  .angle { font-size: 19px; margin: 6px 0 8px; }
+  .angle b { color: #1f5f3a; }
   .rules { padding-left: 20px; margin: 6px 0; } .rules li { margin: 3px 0; }
   textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 19px; padding: 10px; border: 1px solid #ccc; border-radius: 8px; min-height: 70px; }
   input[type=text] { font: inherit; padding: 8px; border: 1px solid #ccc; border-radius: 8px; width: 100%; box-sizing: border-box; }
@@ -67,10 +69,20 @@
     <div class="card">
       <div class="turn">Round <span id="round"></span>: <span id="who"></span>'s turn</div>
       <div class="idea card" style="margin:10px 0">
-        <div class="subj-label">Make a prediction about</div>
-        <div class="subj" id="subj"></div>
-        <div class="subj-kind" id="kind"></div>
-        <button class="ghost small" id="another" type="button">Give me a different subject</button>
+        <div id="dealt">
+          <div class="subj-kind" id="kind"></div>
+          <div class="subj-label">Make a prediction about</div>
+          <div class="subj" id="subj"></div>
+          <div class="angle" id="anglebox">Maybe something about <b id="angle"></b></div>
+          <button class="ghost small" id="newangle" type="button">Different angle</button>
+          <button class="ghost small" id="another" type="button">Different subject</button>
+          <button class="ghost small" id="own" type="button">I'll pick my own</button>
+        </div>
+        <div id="ownbox" hidden>
+          <div class="subj-label">Your own subject (optional)</div>
+          <input type="text" id="ownsubj" placeholder="Who or what it's about">
+          <button class="ghost small" id="deal" type="button">Deal me one instead</button>
+        </div>
       </div>
       <textarea id="pred" placeholder="Type the prediction..."></textarea>
       <p class="err" id="perr"></p>
@@ -139,18 +151,40 @@ $('start').onclick = () => {
 };
 
 /* ---------- subjects ---------- */
-// Deal subjects like a shuffled deck, so none repeats until all have come up.
-let deck = [];
+// Pick a group by its weight, then a subject at random within it that hasn't come up
+// yet this game (the group refills once all its subjects are used), then an angle.
+const usedSubj = new Set();
+function pickWeighted(groups) {
+  let r = Math.random() * groups.reduce((s, g) => s + g.weight, 0);
+  for (const g of groups) { r -= g.weight; if (r < 0) return g; }
+  return groups[groups.length - 1];
+}
+const anyOf = a => a[Math.floor(Math.random() * a.length)];
+function pickAngle() {
+  const areas = idea.areas;
+  if (!areas.length) { idea.area = ''; }
+  else { const left = areas.filter(a => a !== idea.area); idea.area = anyOf(left.length ? left : areas); }
+  $('angle').textContent = idea.area;
+  $('anglebox').hidden = !idea.area;
+  $('newangle').hidden = areas.length < 2;
+}
 function nextSubject() {
-  if (!deck.length) {
-    deck = game.subjects.flatMap(s => s.items.map(name => ({ name, kind: s.kind })));
-    for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
-  }
-  idea = deck.pop();
-  $('subj').textContent = idea.name;
-  $('kind').textContent = idea.kind;
+  const g = pickWeighted(game.subjects);
+  let pool = g.subjects.filter(s => !usedSubj.has(g.kind + '|' + s.name) && s.name !== idea?.name);
+  if (!pool.length) { for (const s of g.subjects) usedSubj.delete(g.kind + '|' + s.name); pool = g.subjects.filter(s => s.name !== idea?.name); }
+  const s = anyOf(pool);
+  usedSubj.add(g.kind + '|' + s.name);
+  idea = { name: s.name, kind: g.kind, areas: (s.areas && s.areas.length ? s.areas : g.areas) || [], area: '', own: false };
+  $('subj').textContent = s.name;
+  $('kind').textContent = g.kind;
+  pickAngle();
+  $('dealt').hidden = false; $('ownbox').hidden = true;
 }
 $('another').onclick = () => nextSubject();
+$('newangle').onclick = () => pickAngle();
+$('own').onclick = () => { $('dealt').hidden = true; $('ownbox').hidden = false; $('ownsubj').value = ''; idea = { name: '', kind: 'Own pick', areas: [], area: '', own: true }; $('ownsubj').focus(); };
+$('deal').onclick = () => nextSubject();
+const subjectNow = () => idea?.own ? ($('ownsubj').value.trim()) : (idea ? idea.name + (idea.area ? ' (' + idea.area + ')' : '') : '');
 
 /* ---------- turns ---------- */
 const current = () => st.players[st.turn % st.players.length];
@@ -168,7 +202,8 @@ $('tovote').onclick = () => {
   const text = $('pred').value.trim();
   if (!text) { $('perr').textContent = 'Type the prediction first.'; return; }
   votes = {};
-  $('vwho').textContent = current() + ' predicts, about ' + idea.name; $('vtext').textContent = text;
+  const sn = idea?.own ? $('ownsubj').value.trim() : idea.name;
+  $('vwho').textContent = current() + ' predicts' + (sn ? ', about ' + sn : ''); $('vtext').textContent = text;
   const rows = $('vrows'); rows.replaceChildren(); $('verr').textContent = '';
   for (const p of st.players) {
     if (p === current()) continue;
@@ -188,7 +223,7 @@ $('save').onclick = () => {
   const missing = st.players.filter(p => p !== current() && !votes[p]);
   if (missing.length) { $('verr').textContent = 'Still need a vote from ' + missing.join(' and ') + '.'; return; }
   const text = $('vtext').textContent;
-  st.preds.push({ id: 'p' + (st.preds.length + 1), by: current(), text, topic: idea ? idea.name : '', votes: { ...votes, [current()]: 'Yes' }, at: new Date().toISOString() });
+  st.preds.push({ id: 'p' + (st.preds.length + 1), by: current(), text, topic: subjectNow(), group: idea ? idea.kind : '', votes: { ...votes, [current()]: 'Yes' }, at: new Date().toISOString() });
   st.turn++; save(); startTurn();
 };
 
