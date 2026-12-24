@@ -46,28 +46,49 @@
   .err { color: #9b1c1c; }
   textarea.block { font: 11px monospace; min-height: 120px; }
   [hidden] { display: none !important; }
+  .bar { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #555; margin: 4px 0 8px; gap: 8px; flex-wrap: wrap; }
+  .bar b { color: #1f5f3a; }
+  .sync { font-size: 13px; padding: 2px 8px; border-radius: 10px; background: #e7f1ea; color: #1f5f3a; }
+  .sync.off { background: #fbe9e9; color: #9b1c1c; }
+  .game { display: block; width: 100%; text-align: left; background: #fff !important; color: #222 !important; border: 1px solid #ccc !important; font-weight: 400; }
+  .game b { color: #9b1c1c; }
+  .vote.me .name::after { content: " (you)"; color: #1f5f3a; font-size: 14px; }
+  .waiting { font-size: 15px; color: #555; margin-top: 8px; }
+  .late { color: #8a6d1d; font-size: 13px; }
 </style>
 </head>
 <body>
 <main>
   <div id="err" class="err" hidden><h1>Link incomplete</h1><p>This page needs the full link it was sent with (the part after the # unlocks it). Open the link from the email again.</p></div>
 
-  <!-- Setup -->
-  <section id="setup" hidden>
+  <!-- Pick or start a game -->
+  <section id="lobby" hidden>
     <h1 class="title"></h1>
-    <p>One phone, passed around (or one person reading out loud). Everyone takes turns making predictions for 2027.</p>
+    <p>Everyone opens this link on their own phone and joins the same game. (One phone passed around works too.)</p>
     <ul class="rules" id="rules"></ul>
-    <h2>Who's playing?</h2>
+    <h2>Join a game</h2>
+    <div id="games"><p class="hint">Looking for games...</p></div>
+    <h2>Or start a new one</h2>
     <div class="players" id="players"></div>
     <button class="ghost small" id="addp" type="button">+ Add a player</button>
-    <p><button class="wide" id="start" type="button">Start the game</button></p>
-    <p class="hint" id="resume" hidden></p>
+    <p><button class="wide" id="start" type="button">Start a new game</button></p>
   </section>
 
-  <!-- A turn -->
+  <!-- Who is holding this phone -->
+  <section id="who" hidden>
+    <h1>Who are you?</h1>
+    <p>Pick your name, so this phone knows when it's your turn.</p>
+    <div id="whobtns"></div>
+    <p><button class="ghost small" id="wholobby" type="button">Back to the list of games</button></p>
+  </section>
+
+  <!-- The game -->
   <section id="play" hidden>
-    <div class="card">
-      <div class="turn">Round <span id="round"></span>: <span id="who"></span>'s turn</div>
+    <div class="bar"><span>You're <b id="me"></b> · <a href="#" id="changeme">not you?</a></span><span class="sync" id="sync">Saved</span></div>
+
+    <!-- predicting: my turn (or typing for someone) -->
+    <div class="card" id="mine" hidden>
+      <div class="turn">Round <span class="round"></span>: <span id="mywho"></span></div>
       <div class="idea card" style="margin:10px 0">
         <div id="dealt">
           <div class="subj-kind" id="kind"></div>
@@ -86,155 +107,282 @@
       </div>
       <textarea id="pred" placeholder="Type the prediction..."></textarea>
       <p class="err" id="perr"></p>
-      <button class="wide" id="tovote" type="button">Submit</button>
-      <button class="ghost small" id="skip" type="button">Skip my turn</button>
+      <button class="wide" id="submit" type="button">Submit</button>
+      <button class="ghost small" id="skip" type="button">Skip this turn</button>
+      <button class="ghost small" id="notfor" type="button" hidden>Never mind, let them type it</button>
     </div>
-    <div class="card list" id="sofar" hidden><h2 style="margin-top:0">So far</h2><div id="items"></div></div>
-    <p><button class="alt wide" id="done" type="button">Finish the game and send the list</button></p>
-  </section>
 
-  <!-- Votes -->
-  <section id="votes" hidden>
-    <div class="card">
+    <!-- predicting: someone else's turn -->
+    <div class="card" id="theirs" hidden>
+      <div class="turn">Round <span class="round"></span>: <span id="theirwho"></span>'s turn</div>
+      <div class="big" id="theirsubj"></div>
+      <p class="waiting">Their prediction will show up here when they press Submit.</p>
+      <button class="ghost small" id="typefor" type="button"></button>
+    </div>
+
+    <!-- voting -->
+    <div class="card" id="voting" hidden>
       <div class="turn" id="vwho"></div>
       <div class="big" id="vtext"></div>
       <div id="vrows"></div>
-      <p class="err" id="verr"></p>
-      <button class="wide" id="save" type="button">Save the votes: next player's turn</button>
-      <button class="ghost small" id="back" type="button">Back to change the prediction</button>
+      <p class="waiting" id="vwait"></p>
+      <button class="ghost small" id="withdraw" type="button" hidden>Take it back and change it</button>
     </div>
+
+    <div class="card list" id="sofar" hidden><h2 style="margin-top:0">So far</h2><div id="items"></div></div>
+    <p><button class="alt wide" id="done" type="button">See the whole list (and email a copy)</button></p>
+    <p><button class="ghost small" id="leave" type="button">Leave this game</button></p>
   </section>
 
-  <!-- Wrap up -->
+  <!-- The list -->
   <section id="end" hidden>
     <h1>Sealed until next Christmas</h1>
     <p id="endmsg"></p>
     <div class="card list" id="final"></div>
-    <p><a class="btn wide" id="mail">Email the list to Chris</a>
+    <p><a class="btn wide" id="mail">Email a copy to Chris</a>
        <button class="alt" id="copy" type="button">Copy the list instead</button></p>
-    <p class="hint">If the email button does nothing, press "Copy instead" and paste it into an email to jcanderson@berkeley.edu.</p>
+    <p class="hint">Everything is already saved for Chris; the email is only a spare copy.</p>
     <textarea class="block" id="block" readonly></textarea>
-    <p><button class="ghost" id="resumeplay" type="button">Oops, keep playing</button></p>
+    <p><button class="ghost" id="resumeplay" type="button">Back to the game</button></p>
   </section>
 </main>
 <script>
 const TO = 'jcanderson@berkeley.edu';
-const STORE = 'xmas2027-live';
+const MINE = 'xmas2027-phone';          // this phone: { game, me, pending: [moves not yet saved] }
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const unb64url = s => unb64(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4));
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-const show = id => { for (const s of ['setup', 'play', 'votes', 'end']) $(s).hidden = s !== id; scrollTo(0, 0); };
+const show = id => { for (const s of ['lobby', 'who', 'play', 'end']) $(s).hidden = s !== id; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
-let game, st;   // st = { players, turn, preds: [{id, by, text, topic, votes:{name:'Yes'|'No'}, at}] }
-let idea = null, votes = {};
-const save = () => localStorage.setItem(STORE, JSON.stringify(st));
+let game;                     // the decrypted game file
+let phone = { game: null, me: null, pending: [] };
+let rows = [], lastN = 0;     // the game's moves the sheet has confirmed
+let S = null;                 // the game worked out from all moves
+let actingFor = null;         // typing a prediction for someone who isn't on a phone
+let draft = { subject: null };
+const savePhone = () => localStorage.setItem(MINE, JSON.stringify(phone));
 
-/* ---------- setup ---------- */
+/* ---------- talking to the sheet ---------- */
+async function api(params) {
+  const r = await fetch(game.backend.url + '?' + new URLSearchParams({ t: game.backend.token, ...params }), { cache: 'no-store' });
+  const j = await r.json(); if (j.error) throw new Error(j.error); return j;
+}
+async function post(body) {
+  const r = await fetch(game.backend.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ t: game.backend.token, a: 'add', ...body }) });
+  const j = await r.json(); if (j.error) throw new Error(j.error); return j;
+}
+// A move goes into this phone's queue first, so nothing is lost without a signal.
+function move(type, data, by) {
+  phone.pending.push({ game: phone.game, type, by: by || phone.me, data, cid: uid(), at: new Date().toISOString() });
+  savePhone(); redraw(); sync();
+}
+let syncing = false, quietSince = Date.now(), timer = null;
+async function sync() {
+  if (syncing || !phone.game) return; syncing = true;
+  try {
+    while (phone.pending.length) {
+      const m = phone.pending[0];
+      if (m.game !== phone.game) { phone.pending.shift(); continue; }
+      await post(m); phone.pending.shift(); savePhone();
+    }
+    const j = await api({ a: 'log', game: phone.game, after: lastN });
+    if (j.rows.length) { quietSince = Date.now(); for (const r of j.rows) if (r.n > lastN) rows.push(r); lastN = Math.max(lastN, j.last); }
+    setSync(true);
+  } catch (e) { setSync(false); }
+  syncing = false; redraw();
+  clearTimeout(timer);
+  const quiet = Date.now() - quietSince > 120000;
+  timer = setTimeout(sync, document.hidden ? 30000 : quiet ? 8000 : 3000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+function setSync(ok) {
+  const n = phone.pending.length, s = $('sync');
+  s.className = 'sync' + (ok ? '' : ' off');
+  s.textContent = ok ? (n ? 'Saving...' : 'Saved') : 'No signal' + (n ? ': ' + n + ' waiting to save' : '') + ', keep playing';
+}
+
+/* ---------- working out the game from its moves ---------- */
+function derive() {
+  const all = rows.concat(phone.pending.filter(m => m.game === phone.game && !rows.some(r => r.cid === m.cid)));
+  const s = { players: [], turn: 0, preds: [], deals: {}, used: new Set(), open: null, started: null };
+  for (const r of all) {
+    const d = r.data || {};
+    if (r.type === 'start') { if (!s.players.length) { s.players = d.players; s.started = r; } continue; }
+    if (r.type === 'deal') { s.deals[d.turn] = d; if (d.group) s.used.add(d.group + '|' + d.name); }
+    if (r.type === 'pred') s.preds.push({ id: r.cid, by: r.by, text: d.text, subject: d.subject, group: d.group, turn: d.turn, votes: { [r.by]: 'Yes' }, at: d.at || r.at, out: false, done: false });
+    if (r.type === 'vote') { const p = s.preds.find(p => p.id === d.pred); if (p) p.votes[r.by] = d.v; }
+    if (r.type === 'withdraw') { const p = s.preds.find(p => p.id === d.pred); if (p) p.out = true; }
+    if (r.type === 'skip' && d.turn === s.turn) s.turn++;
+    for (const p of s.preds) if (!p.out && !p.done && s.players.every(n => p.votes[n])) { p.done = true; s.turn++; }
+  }
+  s.preds = s.preds.filter(p => !p.out);
+  s.open = s.preds.find(p => !p.done) || null;
+  s.current = s.players.length ? s.players[s.turn % s.players.length] : null;
+  return s;
+}
+
+/* ---------- lobby ---------- */
+let newPlayers = [];
 function drawPlayers() {
   const box = $('players'); box.replaceChildren();
-  st.players.forEach((p, i) => {
+  newPlayers.forEach((p, i) => {
     const row = el('div', 'p');
-    const inp = el('input'); inp.type = 'text'; inp.value = p;
-    inp.oninput = () => { st.players[i] = inp.value; save(); };
+    const inp = el('input'); inp.type = 'text'; inp.value = p; inp.oninput = () => { newPlayers[i] = inp.value; };
     const x = el('button', 'ghost small', 'Remove'); x.type = 'button';
-    x.onclick = () => { st.players.splice(i, 1); save(); drawPlayers(); };
+    x.onclick = () => { newPlayers.splice(i, 1); drawPlayers(); };
     row.append(inp, x); box.append(row);
   });
 }
-$('addp').onclick = () => { st.players.push(''); save(); drawPlayers(); $('players').lastChild.querySelector('input').focus(); };
+$('addp').onclick = () => { newPlayers.push(''); drawPlayers(); $('players').lastChild.querySelector('input').focus(); };
+const when = iso => new Date(iso).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+async function lobby() {
+  show('lobby'); phone.game = null; savePhone();
+  newPlayers = [...game.players]; drawPlayers();
+  const box = $('games');
+  try {
+    const { games } = await api({ a: 'games' });
+    box.replaceChildren();
+    if (!games.length) box.append(el('p', 'hint', 'No games yet. Start one below.'));
+    for (const g of games) {
+      const b = el('button', 'game'); b.type = 'button';
+      b.append(el('b', null, g.players.join(', ')), el('div', 'hint', 'Started ' + when(g.at) + (g.by ? ' by ' + g.by : '')));
+      b.onclick = () => join(g.game);
+      box.append(b);
+    }
+  } catch (e) { box.replaceChildren(el('p', 'err', "Can't reach the game list right now (no signal?). You can still start a new game; it saves when the signal comes back.")); }
+}
 $('start').onclick = () => {
-  st.players = st.players.map(p => p.trim()).filter(Boolean);
-  if (st.players.length < 2) { alert('You need at least two players.'); return; }
-  save(); startTurn();
+  const players = newPlayers.map(p => p.trim()).filter(Boolean);
+  if (players.length < 2) { alert('You need at least two players.'); return; }
+  phone.game = 'g' + uid(); phone.me = null; rows = []; lastN = 0;
+  phone.pending.push({ game: phone.game, type: 'start', by: '', data: { players }, cid: uid(), at: new Date().toISOString() });
+  savePhone(); S = derive(); pickMe();
 };
+function join(id) { phone.game = id; phone.me = null; rows = []; lastN = 0; savePhone(); S = null; $('whobtns').replaceChildren(el('p', 'hint', 'Loading...')); show('who'); sync(); }
+function pickMe() {
+  show('who'); const box = $('whobtns'); box.replaceChildren();
+  for (const n of S.players) {
+    const b = el('button', 'wide', n); b.type = 'button';
+    b.onclick = () => { phone.me = n; savePhone(); if (phone.pending.some(m => m.type === 'start' && !m.by)) phone.pending.forEach(m => { if (m.type === 'start') m.by = n; }); savePhone(); show('play'); redraw(); sync(); };
+    box.append(b);
+  }
+}
+$('wholobby').onclick = () => lobby();
+$('changeme').onclick = e => { e.preventDefault(); actingFor = null; pickMe(); };
+$('leave').onclick = () => { if (confirm('Leave this game? It stays saved, and you can rejoin it from the list.')) { clearTimeout(timer); lobby(); } };
 
 /* ---------- subjects ---------- */
-// Pick a group by its weight, then a subject at random within it that hasn't come up
-// yet this game (the group refills once all its subjects are used), then an angle.
-const usedSubj = new Set();
 function pickWeighted(groups) {
   let r = Math.random() * groups.reduce((s, g) => s + g.weight, 0);
   for (const g of groups) { r -= g.weight; if (r < 0) return g; }
   return groups[groups.length - 1];
 }
 const anyOf = a => a[Math.floor(Math.random() * a.length)];
-function pickAngle() {
-  const areas = idea.areas;
-  if (!areas.length) { idea.area = ''; }
-  else { const left = areas.filter(a => a !== idea.area); idea.area = anyOf(left.length ? left : areas); }
-  $('angle').textContent = idea.area;
-  $('anglebox').hidden = !idea.area;
-  $('newangle').hidden = areas.length < 2;
+const areasOf = d => { const g = game.subjects.find(g => g.kind === d.group); const s = g && g.subjects.find(s => s.name === d.name); return (s && s.areas && s.areas.length ? s.areas : g && g.areas) || []; };
+function dealSubject(keep) {
+  let name, group;
+  if (keep) { name = keep.name; group = keep.group; }
+  else {
+    const g = pickWeighted(game.subjects), cur = S.deals[S.turn];
+    let pool = g.subjects.filter(s => !S.used.has(g.kind + '|' + s.name) && s.name !== cur?.name);
+    if (!pool.length) pool = g.subjects.filter(s => s.name !== cur?.name);
+    name = anyOf(pool).name; group = g.kind;
+  }
+  const areas = areasOf({ name, group }), left = areas.filter(a => a !== keep?.angle);
+  move('deal', { turn: S.turn, name, group, angle: areas.length ? anyOf(left.length ? left : areas) : '' }, S.current);
 }
-function nextSubject() {
-  const g = pickWeighted(game.subjects);
-  let pool = g.subjects.filter(s => !usedSubj.has(g.kind + '|' + s.name) && s.name !== idea?.name);
-  if (!pool.length) { for (const s of g.subjects) usedSubj.delete(g.kind + '|' + s.name); pool = g.subjects.filter(s => s.name !== idea?.name); }
-  const s = anyOf(pool);
-  usedSubj.add(g.kind + '|' + s.name);
-  idea = { name: s.name, kind: g.kind, areas: (s.areas && s.areas.length ? s.areas : g.areas) || [], area: '', own: false };
-  $('subj').textContent = s.name;
-  $('kind').textContent = g.kind;
-  pickAngle();
-  $('dealt').hidden = false; $('ownbox').hidden = true;
-}
-$('another').onclick = () => nextSubject();
-$('newangle').onclick = () => pickAngle();
-$('own').onclick = () => { $('dealt').hidden = true; $('ownbox').hidden = false; $('ownsubj').value = ''; idea = { name: '', kind: 'Own pick', areas: [], area: '', own: true }; $('ownsubj').focus(); };
-$('deal').onclick = () => nextSubject();
-const subjectNow = () => idea?.own ? ($('ownsubj').value.trim()) : (idea ? idea.name + (idea.area ? ' (' + idea.area + ')' : '') : '');
+$('another').onclick = () => dealSubject();
+$('newangle').onclick = () => dealSubject(S.deals[S.turn]);
+$('own').onclick = () => { draft.own = true; $('ownsubj').value = ''; redraw(); $('ownsubj').focus(); };
+$('deal').onclick = () => { draft.own = false; redraw(); };
+const subjectText = d => d ? d.name + (d.angle ? ', maybe ' + d.angle : '') : '';
 
-/* ---------- turns ---------- */
-const current = () => st.players[st.turn % st.players.length];
-function startTurn() {
-  $('round').textContent = Math.floor(st.turn / st.players.length) + 1;
-  $('who').textContent = current();
-  $('pred').value = ''; $('perr').textContent = '';
-  nextSubject();
-  drawList($('items'), true);
-  $('sofar').hidden = !st.preds.length;
-  show('play');
-}
-$('skip').onclick = () => { st.turn++; save(); startTurn(); };
-$('tovote').onclick = () => {
+/* ---------- a turn ---------- */
+$('typefor').onclick = () => { actingFor = S.current; redraw(); };
+$('notfor').onclick = () => { actingFor = null; redraw(); };
+$('skip').onclick = () => { move('skip', { turn: S.turn }, S.current); actingFor = null; };
+$('submit').onclick = () => {
   const text = $('pred').value.trim();
   if (!text) { $('perr').textContent = 'Type the prediction first.'; return; }
-  votes = {};
-  const sn = idea?.own ? $('ownsubj').value.trim() : idea.name;
-  $('vwho').textContent = current() + ' predicts' + (sn ? ', about ' + sn : ''); $('vtext').textContent = text;
-  const rows = $('vrows'); rows.replaceChildren(); $('verr').textContent = '';
-  for (const p of st.players) {
-    if (p === current()) continue;
-    const r = el('div', 'vote'); r.append(el('span', 'name', p));
-    const o = el('span', 'opts');
-    for (const [label, val, cls] of [['Will happen', 'Yes', 'yes'], ["Won't", 'No', 'no']]) {
-      const b = el('button', cls, label); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
-      b.onclick = () => { votes[p] = val; for (const s of o.children) s.setAttribute('aria-pressed', String(s === b)); };
-      o.append(b);
-    }
-    r.append(o); rows.append(r);
-  }
-  show('votes');
+  const d = S.deals[S.turn];
+  const subject = draft.own ? $('ownsubj').value.trim() : subjectText(d);
+  move('pred', { turn: S.turn, text, subject, group: draft.own ? 'Own pick' : (d ? d.group : ''), at: new Date().toISOString() }, S.current);
+  $('pred').value = ''; $('perr').textContent = ''; draft = {}; actingFor = null;
 };
-$('back').onclick = () => show('play');
-$('save').onclick = () => {
-  const missing = st.players.filter(p => p !== current() && !votes[p]);
-  if (missing.length) { $('verr').textContent = 'Still need a vote from ' + missing.join(' and ') + '.'; return; }
-  const text = $('vtext').textContent;
-  st.preds.push({ id: 'p' + (st.preds.length + 1), by: current(), text, topic: subjectNow(), group: idea ? idea.kind : '', votes: { ...votes, [current()]: 'Yes' }, at: new Date().toISOString() });
-  st.turn++; save(); startTurn();
+$('withdraw').onclick = () => {
+  const p = S.open; if (!p) return;
+  move('withdraw', { pred: p.id }, p.by);
+  draft = {}; $('pred').value = p.text; actingFor = p.by === phone.me ? null : p.by;
 };
 
-function drawList(box, removable) {
+/* ---------- drawing ---------- */
+let lastTurnShown = -1;
+const dealtTurns = new Set();
+function redraw() {
+  if (!phone.game) return;
+  S = derive();
+  if (!S.players.length) return;                      // still loading the game
+  if (!$('who').hidden && !phone.me) { if (!$('whobtns').querySelector('button.wide')) pickMe(); return; }
+  if (!phone.me || $('play').hidden) return;
+  $('me').textContent = phone.me;
+  for (const n of document.querySelectorAll('.round')) n.textContent = Math.floor(S.turn / S.players.length) + 1;
+  if (S.turn !== lastTurnShown) { lastTurnShown = S.turn; if (!S.open) { draft = {}; } }
+  const voting = !!S.open, typer = voting ? null : (S.current === phone.me ? phone.me : actingFor === S.current ? S.current : null);
+  // The first phone to see a turn without a subject deals one, so it shows even for a player without a phone.
+  if (!voting && !S.deals[S.turn] && !dealtTurns.has(S.turn) && !phone.pending.some(m => m.type === 'deal' && m.data.turn === S.turn)) { dealtTurns.add(S.turn); dealSubject(); return; }
+  $('mine').hidden = voting || !typer; $('theirs').hidden = voting || !!typer; $('voting').hidden = !voting;
+
+  if (!voting && typer) {
+    const d = S.deals[S.turn];
+    $('mywho').textContent = typer === phone.me ? 'your turn' : 'typing for ' + typer;
+    $('notfor').hidden = typer === phone.me;
+    $('dealt').hidden = !!draft.own; $('ownbox').hidden = !draft.own;
+    if (d) {
+      $('kind').textContent = d.group; $('subj').textContent = d.name;
+      $('angle').textContent = d.angle; $('anglebox').hidden = !d.angle;
+      $('newangle').hidden = areasOf(d).length < 2;
+    }
+  }
+  if (!voting && !typer) {
+    const d = S.deals[S.turn];
+    $('theirwho').textContent = S.current;
+    $('theirsubj').textContent = d ? 'Predicting about ' + subjectText(d) : 'Getting a subject...';
+    $('typefor').textContent = S.current + " isn't on a phone? Type it for them";
+  }
+  if (voting) {
+    const p = S.open;
+    $('vwho').textContent = p.by + ' predicts' + (p.subject ? ', about ' + p.subject : '');
+    $('vtext').textContent = p.text;
+    const box = $('vrows'); box.replaceChildren();
+    const voters = S.players.filter(n => n !== p.by).sort((a, b) => (b === phone.me) - (a === phone.me));
+    for (const n of voters) {
+      const r = el('div', 'vote' + (n === phone.me ? ' me' : '')); r.append(el('span', 'name', n));
+      const o = el('span', 'opts');
+      for (const [label, val, cls] of [['Will happen', 'Yes', 'yes'], ["Won't", 'No', 'no']]) {
+        const b = el('button', cls, label); b.type = 'button'; b.setAttribute('aria-pressed', String(p.votes[n] === val));
+        b.onclick = () => move('vote', { pred: p.id, v: val }, n);
+        o.append(b);
+      }
+      r.append(o); box.append(r);
+    }
+    const missing = voters.filter(n => !p.votes[n]);
+    $('vwait').textContent = missing.length ? 'Waiting for ' + missing.join(' and ') + ' to vote. (Anyone can tap for a person without a phone.)' : '';
+    $('withdraw').hidden = false;
+  }
+  drawList($('items'));
+  $('sofar').hidden = !S.preds.some(p => p.done);
+  if (!$('end').hidden) drawEnd();
+}
+
+function drawList(box) {
   box.replaceChildren();
-  st.preds.forEach((p, i) => {
+  S.preds.filter(p => p.done).forEach((p, i) => {
     const it = el('div', 'item');
-    if (removable) { const x = el('button', 'x', '×'); x.type = 'button'; x.title = 'Remove';
-      x.onclick = () => { if (confirm('Remove "' + p.text + '"?')) { st.preds.splice(i, 1); st.preds.forEach((q, j) => q.id = 'p' + (j + 1)); save(); drawList(box, true); $('sofar').hidden = !st.preds.length; } };
-      it.append(x); }
-    it.append(el('div', 'who', (i + 1) + '. ' + p.by + ' predicts'), el('div', 'what', p.text));
+    it.append(el('div', 'who', (i + 1) + '. ' + p.by + ' predicts' + (p.subject ? ' (' + p.subject + ')' : '')), el('div', 'what', p.text));
     const others = Object.entries(p.votes).filter(([n]) => n !== p.by);
     const yes = others.filter(([, v]) => v === 'Yes').map(([n]) => n), no = others.filter(([, v]) => v === 'No').map(([n]) => n);
     it.append(el('div', 'votes', (yes.length ? 'Agree: ' + yes.join(', ') : 'Nobody agrees') + (no.length ? '   ·   Doubt it: ' + no.join(', ') : '')));
@@ -242,30 +390,31 @@ function drawList(box, removable) {
   });
 }
 
-/* ---------- wrap up ---------- */
+/* ---------- the list, with an emailed spare copy ---------- */
 function plainList() {
-  return st.preds.map((p, i) => {
+  return S.preds.filter(p => p.done).map((p, i) => {
     const others = Object.entries(p.votes).filter(([n]) => n !== p.by);
     return `${i + 1}. ${p.by}: ${p.text}\n   ` + others.map(([n, v]) => `${n} ${v === 'Yes' ? 'agrees' : 'doubts it'}`).join(', ');
   }).join('\n');
 }
-$('done').onclick = () => {
-  if (!st.preds.length) { alert('Make at least one prediction first.'); return; }
-  drawList($('final'), false);
-  $('endmsg').textContent = `${st.preds.length} predictions from ${st.players.join(', ')}. Send the list to Chris so it's kept until next Christmas. The button opens an email that's already filled in; just press send.`;
-  const rec = { v: 3, title: game.title, players: st.players, saved: new Date().toISOString(), predictions: st.preds };
+function drawEnd() {
+  const done = S.preds.filter(p => p.done);
+  drawList($('final'));
+  $('endmsg').textContent = `${done.length} predictions from ${S.players.join(', ')}, saved for next Christmas.`;
+  const rec = { v: 3, title: game.title, players: S.players, saved: new Date().toISOString(),
+    predictions: done.map(p => ({ id: p.id, by: p.by, text: p.text, topic: p.subject, group: p.group, votes: p.votes, at: p.at })) };
   const block = '-----BEGIN XMAS 2027 GAME-----\n' + b64(new TextEncoder().encode(JSON.stringify(rec))).match(/.{1,64}/g).join('\n') + '\n-----END XMAS 2027 GAME-----';
   $('block').value = block;
   const body = 'Our predictions for 2027 (settled as of December 20, 2027):\n\n' + plainList() + '\n\n(Machine copy for scoring, please leave it in)\n' + block + '\n';
-  $('mail').href = 'mailto:' + TO + '?subject=' + encodeURIComponent('Xmas 2027 predictions (' + st.players.join(', ') + ')') + '&body=' + encodeURIComponent(body);
-  show('end');
-};
+  $('mail').href = 'mailto:' + TO + '?subject=' + encodeURIComponent('Xmas 2027 predictions (' + S.players.join(', ') + ')') + '&body=' + encodeURIComponent(body);
+}
+$('done').onclick = () => { show('end'); drawEnd(); scrollTo(0, 0); };
 $('copy').onclick = async () => {
   const text = 'Our predictions for 2027 (settled as of December 20, 2027):\n\n' + plainList() + '\n\n' + $('block').value;
   try { await navigator.clipboard.writeText(text); } catch (_) { $('block').select(); document.execCommand('copy'); }
   $('copy').textContent = 'Copied';
 };
-$('resumeplay').onclick = () => startTurn();
+$('resumeplay').onclick = () => { show('play'); redraw(); };
 
 /* ---------- load ---------- */
 async function load() {
@@ -278,17 +427,10 @@ async function load() {
   document.title = game.title;
   for (const n of document.querySelectorAll('.title')) n.textContent = game.title;
   for (const r of game.rules) $('rules').append(el('li', null, r));
-  try { st = JSON.parse(localStorage.getItem(STORE)); } catch (_) {}
-  if (!st || !Array.isArray(st.preds)) st = { players: [...game.players], turn: 0, preds: [] };
-  drawPlayers();
-  if (st.preds.length) {
-    $('resume').hidden = false;
-    $('resume').textContent = `This phone has a game in progress (${st.preds.length} predictions). Start picks up where you left off. `;
-    const clr = el('button', 'ghost small', 'Start over instead'); clr.type = 'button';
-    clr.onclick = () => { if (confirm('Erase the game in progress on this phone?')) { st = { players: [...game.players], turn: 0, preds: [] }; save(); drawPlayers(); $('resume').hidden = true; } };
-    $('resume').append(clr);
-  }
-  show('setup');
+  try { const p = JSON.parse(localStorage.getItem(MINE)); if (p && Array.isArray(p.pending)) phone = p; } catch (_) {}
+  if (phone.game && phone.me) { show('play'); redraw(); sync(); }
+  else if (phone.game) { join(phone.game); }
+  else lobby();
 }
 load().catch(() => { $('err').hidden = false; });
 </script>
