@@ -64,7 +64,7 @@
   <!-- Pick or start a game -->
   <section id="lobby" hidden>
     <h1 class="title"></h1>
-    <p>Everyone opens this link on their own phone and joins the same game. (One phone passed around works too.)</p>
+    <p>Play on one screen together, or everyone on their own phone in the same game.</p>
     <ul class="rules" id="rules"></ul>
     <h2>Join a game</h2>
     <div id="games"><p class="hint">Looking for games...</p></div>
@@ -79,12 +79,13 @@
     <h1>Who are you?</h1>
     <p>Pick your name, so this phone knows when it's your turn.</p>
     <div id="whobtns"></div>
+    <p><button class="alt wide" id="shared" type="button">We're all using this one screen</button></p>
     <p><button class="ghost small" id="wholobby" type="button">Back to the list of games</button></p>
   </section>
 
   <!-- The game -->
   <section id="play" hidden>
-    <div class="bar"><span>You're <b id="me"></b> · <a href="#" id="changeme">not you?</a></span><span class="sync" id="sync">Saved</span></div>
+    <div class="bar"><span id="metext">You're <b id="me"></b></span><a href="#" id="changeme"></a><span class="sync" id="sync">Saved</span></div>
 
     <!-- predicting: my turn (or typing for someone) -->
     <div class="card" id="mine" hidden>
@@ -163,6 +164,8 @@ let rows = [], lastN = 0;     // the game's moves the sheet has confirmed
 let S = null;                 // the game worked out from all moves
 let actingFor = null;         // typing a prediction for someone who isn't on a phone
 let draft = { subject: null };
+const SHARED = '*';
+const isShared = () => phone.me === SHARED;
 const savePhone = () => localStorage.setItem(MINE, JSON.stringify(phone));
 
 /* ---------- talking to the sheet ---------- */
@@ -251,7 +254,7 @@ async function lobby() {
     if (!games.length) box.append(el('p', 'hint', 'No games yet. Start one below.'));
     for (const g of games) {
       const b = el('button', 'game'); b.type = 'button';
-      b.append(el('b', null, g.players.join(', ')), el('div', 'hint', 'Started ' + when(g.at) + (g.by ? ' by ' + g.by : '')));
+      b.append(el('b', null, g.players.join(', ')), el('div', 'hint', 'Started ' + when(g.at)));
       b.onclick = () => join(g.game);
       box.append(b);
     }
@@ -262,14 +265,15 @@ $('start').onclick = () => {
   if (players.length < 2) { alert('You need at least two players.'); return; }
   phone.game = 'g' + uid(); phone.me = null; rows = []; lastN = 0;
   phone.pending.push({ game: phone.game, type: 'start', by: '', data: { players }, cid: uid(), at: new Date().toISOString() });
-  savePhone(); S = derive(); pickMe();
+  phone.me = SHARED; savePhone(); S = derive(); show('play'); redraw(); sync();
 };
-function join(id) { phone.game = id; phone.me = null; rows = []; lastN = 0; savePhone(); S = null; $('whobtns').replaceChildren(el('p', 'hint', 'Loading...')); show('who'); sync(); }
+function join(id) { phone.game = id; phone.me = SHARED; rows = []; lastN = 0; savePhone(); S = null; show('play'); sync(); }
+$('shared').onclick = () => { phone.me = SHARED; savePhone(); show('play'); redraw(); sync(); };
 function pickMe() {
   show('who'); const box = $('whobtns'); box.replaceChildren();
   for (const n of S.players) {
     const b = el('button', 'wide', n); b.type = 'button';
-    b.onclick = () => { phone.me = n; savePhone(); if (phone.pending.some(m => m.type === 'start' && !m.by)) phone.pending.forEach(m => { if (m.type === 'start') m.by = n; }); savePhone(); show('play'); redraw(); sync(); };
+    b.onclick = () => { phone.me = n; savePhone(); show('play'); redraw(); sync(); };
     box.append(b);
   }
 }
@@ -330,18 +334,19 @@ function redraw() {
   if (!S.players.length) return;                      // still loading the game
   if (!$('who').hidden && !phone.me) { if (!$('whobtns').querySelector('button.wide')) pickMe(); return; }
   if (!phone.me || $('play').hidden) return;
-  $('me').textContent = phone.me;
+  $('metext').hidden = isShared(); $('me').textContent = phone.me;
+  $('changeme').textContent = isShared() ? 'Playing on separate phones? Pick your name' : 'Not you?';
   for (const n of document.querySelectorAll('.round')) n.textContent = Math.floor(S.turn / S.players.length) + 1;
   if (S.turn !== lastTurnShown) { lastTurnShown = S.turn; if (!S.open) { draft = {}; } }
-  const voting = !!S.open, typer = voting ? null : (S.current === phone.me ? phone.me : actingFor === S.current ? S.current : null);
+  const voting = !!S.open, typer = voting ? null : (isShared() || S.current === phone.me ? S.current : actingFor === S.current ? S.current : null);
   // The first phone to see a turn without a subject deals one, so it shows even for a player without a phone.
   if (!voting && !S.deals[S.turn] && !dealtTurns.has(S.turn) && !phone.pending.some(m => m.type === 'deal' && m.data.turn === S.turn)) { dealtTurns.add(S.turn); dealSubject(); return; }
   $('mine').hidden = voting || !typer; $('theirs').hidden = voting || !!typer; $('voting').hidden = !voting;
 
   if (!voting && typer) {
     const d = S.deals[S.turn];
-    $('mywho').textContent = typer === phone.me ? 'your turn' : 'typing for ' + typer;
-    $('notfor').hidden = typer === phone.me;
+    $('mywho').textContent = isShared() ? typer + "'s turn" : typer === phone.me ? 'your turn' : 'typing for ' + typer;
+    $('notfor').hidden = isShared() || typer === phone.me;
     $('dealt').hidden = !!draft.own; $('ownbox').hidden = !draft.own;
     if (d) {
       $('kind').textContent = d.group; $('subj').textContent = d.name;
@@ -372,7 +377,7 @@ function redraw() {
       r.append(o); box.append(r);
     }
     const missing = voters.filter(n => !p.votes[n]);
-    $('vwait').textContent = missing.length ? 'Waiting for ' + missing.join(' and ') + ' to vote. (Anyone can tap for a person without a phone.)' : '';
+    $('vwait').textContent = missing.length ? (isShared() ? 'Still to vote: ' + missing.join(' and ') + '.' : 'Waiting for ' + missing.join(' and ') + ' to vote. (Anyone can tap for a person without a phone.)') : '';
     $('withdraw').hidden = false;
   }
   drawList($('items'));
@@ -388,6 +393,7 @@ function drawList(box) {
     const others = Object.entries(p.votes).filter(([n]) => n !== p.by);
     const yes = others.filter(([, v]) => v === 'Yes').map(([n]) => n), no = others.filter(([, v]) => v === 'No').map(([n]) => n);
     it.append(el('div', 'votes', (yes.length ? 'Agree: ' + yes.join(', ') : 'Nobody agrees') + (no.length ? '   ·   Doubt it: ' + no.join(', ') : '')));
+    if (!no.length) it.append(el('div', 'late', 'Everyone agrees, so this one can\'t score.'));
     box.append(it);
   });
 }
