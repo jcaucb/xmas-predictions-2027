@@ -85,7 +85,7 @@
 
   <!-- The game -->
   <section id="play" hidden>
-    <div class="bar"><span id="metext">You're <b id="me"></b></span><a href="#" id="changeme"></a><span class="sync" id="sync">Saved</span></div>
+    <div class="bar"><a href="#" id="front">Front page (rules, other games)</a><span id="metext">You're <b id="me"></b></span><a href="#" id="changeme"></a><span class="sync" id="sync">Saved</span></div>
 
     <!-- predicting: my turn (or typing for someone) -->
     <div class="card" id="mine" hidden>
@@ -132,7 +132,7 @@
 
     <div class="card list" id="sofar" hidden><h2 style="margin-top:0">So far</h2><div id="items"></div></div>
     <p><button class="alt wide" id="done" type="button">See the whole list (and email a copy)</button></p>
-    <p><button class="ghost small" id="leave" type="button">Leave this game</button></p>
+    <p><button class="ghost small" id="leave" type="button">Front page</button></p>
   </section>
 
   <!-- The list -->
@@ -244,8 +244,10 @@ function drawPlayers() {
 }
 $('addp').onclick = () => { newPlayers.push(''); drawPlayers(); $('players').lastChild.querySelector('input').focus(); };
 const when = iso => new Date(iso).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+let leftGame = null;
 async function lobby() {
-  show('lobby'); phone.game = null; savePhone();
+  clearTimeout(timer); leftGame = phone.game || leftGame;
+  show('lobby'); scrollTo(0, 0); phone.game = null; savePhone();
   newPlayers = [...game.players]; drawPlayers();
   const box = $('games');
   try {
@@ -254,7 +256,8 @@ async function lobby() {
     if (!games.length) box.append(el('p', 'hint', 'No games yet. Start one below.'));
     for (const g of games) {
       const b = el('button', 'game'); b.type = 'button';
-      b.append(el('b', null, g.players.join(', ')), el('div', 'hint', 'Started ' + when(g.at)));
+      b.append(el('b', null, (g.game === leftGame ? 'Back to this game: ' : '') + g.players.join(', ')), el('div', 'hint', 'Started ' + when(g.at)));
+      if (g.game === leftGame) b.style.borderColor = '#9b1c1c';
       b.onclick = () => join(g.game);
       box.append(b);
     }
@@ -279,7 +282,8 @@ function pickMe() {
 }
 $('wholobby').onclick = () => lobby();
 $('changeme').onclick = e => { e.preventDefault(); actingFor = null; pickMe(); };
-$('leave').onclick = () => { if (confirm('Leave this game? It stays saved, and you can rejoin it from the list.')) { clearTimeout(timer); lobby(); } };
+$('leave').onclick = () => lobby();
+$('front').onclick = e => { e.preventDefault(); lobby(); };
 
 /* ---------- subjects ---------- */
 function pickWeighted(groups) {
