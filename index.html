@@ -397,7 +397,7 @@ function drawList(box) {
     const others = Object.entries(p.votes).filter(([n]) => n !== p.by);
     const yes = others.filter(([, v]) => v === 'Yes').map(([n]) => n), no = others.filter(([, v]) => v === 'No').map(([n]) => n);
     it.append(el('div', 'votes', (yes.length ? 'Agree: ' + yes.join(', ') : 'Nobody agrees') + (no.length ? '   ·   Doubt it: ' + no.join(', ') : '')));
-    if (!no.length) it.append(el('div', 'late', 'Everyone agrees, so this one can\'t score.'));
+    it.append(el('div', 'late', 'If it happens: ' + p.by + ' ' + (1 + no.length) + (yes.length ? ', ' + yes.join(', ') + ' 1 each' : '') + '. If not: ' + (no.length ? no.join(', ') + ' 1 each' : 'nobody scores') + '.'));
     box.append(it);
   });
 }
